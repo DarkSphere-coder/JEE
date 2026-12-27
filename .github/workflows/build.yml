@@ -15,9 +15,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack project
         run: |
-          for z in JEEFocus_stage*.zip; do
-            unzip -o "$z"
-          done
+          zip=$(find . -iname '*focus*stage*.zip' | sort -V | tail -n 1)
+          if [ -z "$zip" ]; then
+            echo "Project zip not found. Files in repository:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          echo "Using $zip"
+          unzip -o "$zip"
       - name: Restore signing key
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
